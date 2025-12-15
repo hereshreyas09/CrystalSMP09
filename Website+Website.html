@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CrystalSMP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+:root{
+  --accent:#00ffff;
+  --dark-bg:rgba(0,0,0,.75);
+  --light-bg:rgba(255,255,255,.85);
+}
+
+body{
+  margin:0;
+  font-family:system-ui;
+  color:white;
+  background:
+    linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.65)),
+    url("images.jpg") center/cover fixed;
+  transition:.4s;
+}
+body.light{
+  color:black;
+  background:
+    linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.6)),
+    url("images.jpg") center/cover fixed;
+}
+
+/* NAV */
+nav{
+  position:fixed;
+  top:0;
+  width:100%;
+  padding:12px;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(6px);
+  text-align:center;
+  z-index:100;
+}
+nav a{
+  color:var(--accent);
+  margin:0 12px;
+  text-decoration:none;
+  font-weight:bold;
+}
+.toggle{
+  position:absolute;
+  right:15px;
+  top:10px;
+  cursor:pointer;
+}
+
+/* SECTIONS */
+section{
+  padding:110px 20px;
+  animation:fadeUp .8s ease;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.card{
+  max-width:900px;
+  margin:auto;
+  background:var(--dark-bg);
+  border:2px solid var(--accent);
+  border-radius:16px;
+  padding:25px;
+  box-shadow:0 0 25px var(--accent);
+}
+body.light .card{background:var(--light-bg)}
+
+h1,h2{text-align:center;color:var(--accent)}
+p{text-align:center}
+
+/* STATUS */
+.status{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+}
+.dot{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:red;
+  animation:pulse 1.5s infinite;
+}
+.online{background:#00ff99}
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.5)}
+  100%{transform:scale(1)}
+}
+
+/* STATS */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+  margin-top:20px;
+}
+.stat{
+  background:black;
+  border:1px solid var(--accent);
+  border-radius:10px;
+  padding:15px;
+  text-align:center;
+  animation:glow 2s infinite alternate;
+}
+@keyframes glow{
+  from{box-shadow:0 0 6px var(--accent)}
+  to{box-shadow:0 0 20px var(--accent)}
+}
+
+/* STORE */
+.store{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+.item{
+  background:black;
+  border:2px solid var(--accent);
+  border-radius:14px;
+  padding:20px;
+  text-align:center;
+  transition:.3s;
+}
+.item:hover{
+  transform:translateY(-6px);
+  box-shadow:0 0 25px var(--accent);
+}
+
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:var(--accent);
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* QR POPUP */
+.popup{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  justify-content:center;
+  align-items:center;
+  z-index:200;
+}
+.popup .box{
+  background:black;
+  border:2px solid var(--accent);
+  border-radius:16px;
+  padding:25px;
+  text-align:center;
+  animation:zoom .4s ease;
+}
+@keyframes zoom{
+  from{transform:scale(.7);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.popup img{
+  width:240px;
+  background:white;
+  padding:10px;
+  border-radius:10px;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="clickSound" src="click.mp3"></audio>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#store">Store</a>
+  <a href="#redeem">Redeem</a>
+  <span class="toggle" onclick="toggleTheme()">🌗</span>
+</nav>
+
+<!-- HOME -->
+<section id="home">
+<div class="card">
+<h1>CrystalSMP</h1>
+<p><b>IP:</b> CrystalSMP-09.aternos.me</p>
+
+<div class="status">
+  <div id="dot" class="dot"></div>
+  <span id="statusText">Checking...</span>
+</div>
+
+<div class="stats">
+  <div class="stat">👥 Players<br><b id="players">0</b></div>
+  <div class="stat">🛒 GOD Bought<br><b id="godCount">0</b></div>
+  <div class="stat">🆓 MEDIA Claimed<br><b id="mediaCount">0</b></div>
+  <div class="stat">📈 Peak Today<br><b id="peak">0</b></div>
+</div>
+</div>
+</section>
+
+<!-- STORE -->
+<section id="store">
+<div class="card">
+<h2>Ranks</h2>
+
+<div class="store">
+  <div class="item">
+    <h3>GOD</h3>
+    <p>₹30</p>
+    <button onclick="buyGod()">Buy</button>
+  </div>
+
+  <div class="item">
+    <h3>MEDIA</h3>
+    <p>FREE</p>
+    <button onclick="freeMedia()">Claim</button>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- REDEEM -->
+<section id="redeem">
+<div class="card">
+<h2>Redeem Code</h2>
+<input placeholder="Enter code">
+<button onclick="play()">Redeem</button>
+</div>
+</section>
+
+<!-- QR POPUP -->
+<div class="popup" id="qrPopup">
+  <div class="box">
+    <h2>Scan & Pay ₹30</h2>
+    <img src="qr.png" alt="Paytm QR">
+    <p>After payment, contact admin on Discord</p>
+    <button onclick="closeQR()">Done</button>
+  </div>
+</div>
+
+<script>
+/* SOUND */
+function play(){document.getElementById("clickSound")?.play();}
+
+/* THEME */
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  localStorage.theme = document.body.classList.contains("light");
+}
+if(localStorage.theme==="true") document.body.classList.add("light");
+
+/* SERVER STATUS */
+let peak=+localStorage.peak||0;
+async function update(){
+  try{
+    const r=await fetch("https://api.mcsrvstat.us/2/CrystalSMP-09.aternos.me");
+    const d=await r.json();
+    if(d.online){
+      dot.classList.add("online");
+      statusText.innerText="Online";
+      players.innerText=d.players.online;
+      if(d.players.online>peak){
+        peak=d.players.online;
+        localStorage.peak=peak;
+      }
+      document.getElementById("peak").innerText=peak;
+    }else{
+      statusText.innerText="Offline";
+      players.innerText=0;
+    }
+  }catch{}
+}
+update();setInterval(update,10000);
+
+/* STORE COUNTS */
+let god=+localStorage.god||0;
+let media=+localStorage.media||0;
+godCount.innerText=god;
+mediaCount.innerText=media;
+
+function buyGod(){
+  play();
+  qrPopup.style.display="flex";
+}
+function closeQR(){
+  play();
+  qrPopup.style.display="none";
+  god++;
+  localStorage.god=god;
+  godCount.innerText=god;
+}
+function freeMedia(){
+  play();
+  media++;
+  localStorage.media=media;
+  mediaCount.innerText=media;
+  alert("MEDIA rank claimed!");
+}
+</script>
+
+</body>
+</html>
+
+
+
